@@ -204,8 +204,10 @@ def html_contact_evidence(soup: BeautifulSoup) -> dict:
             mentions.append({"email": addresses[0], "label": label, "source_kind": "named_mailto", "quote": anchor.get_text(" ", strip=True)[:500]})
     # A smallest enclosing person card may supply the name for an "Email" link
     # or an explicitly obfuscated address. Never bind a multi-person container.
-    containers = clean.select('article,li,section,[itemtype$="/Person"],.person,.profile,.staff-card,.person-card')[:500]
-    containers += [clean]
+    cards = BeautifulSoup(str(clean), "html.parser")
+    for tag in cards(["footer", "nav", "aside"]):
+        tag.decompose()
+    containers = cards.select('article,li,section,[itemtype$="/Person"],.person,.profile,.staff-card,.person-card')[:500]
     for container in containers:
         people = names(container)
         if len(people) != 1:
@@ -222,6 +224,8 @@ def html_contact_evidence(soup: BeautifulSoup) -> dict:
         if len(addresses) != 1:
             continue
         address = addresses[0]
+        if re.match(r'^(?:info|hello|contact|sales|office|admin|team|support|press|webmaster|no-?reply)@', address):
+            continue
         # Preserve the relevant address window even when the source exceeds the
         # main text budget. The heading/name and exact visible evidence stay linked.
         index = original.lower().find(address)

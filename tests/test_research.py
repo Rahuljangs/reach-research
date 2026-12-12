@@ -29,6 +29,31 @@ def test_ambiguous_people_are_not_joined():
     assert not doc.contacts
 
 
+@pytest.mark.parametrize("html", [
+    '<h1>Ada Example</h1><footer><a href="mailto:support@example.org">Email</a></footer>',
+    '<article><h2>Ada Example</h2><footer><a href="mailto:someone@example.org">Email</a></footer></article>',
+    '<article><h2>Ada Example</h2><a href="mailto:info@example.org">Email</a></article>',
+])
+def test_page_and_footer_do_not_supply_a_persons_address(html):
+    doc = parse_html(html, source_url="https://example.org")
+    assert doc.emails and not doc.contacts
+
+
+def test_pdf_page_truncation_flag(monkeypatch):
+    import pypdf
+    from reach_research._pdf import _pdf_child
+    class Page:
+        def get_contents(self): return None
+        def extract_text(self): return "x" * 20001
+    class Reader:
+        is_encrypted = False
+        metadata = {}
+        pages = [Page()]
+    monkeypatch.setattr(pypdf, "PdfReader", lambda *a, **kw: Reader())
+    result = _pdf_child(b"%PDF-fixture")
+    assert result["truncated"] and len(result["text_pages"][0]["text"]) == 20000
+
+
 def test_text_never_infers_person_identity():
     doc = parse_text("Ada Example\ninfo@example.org", source_url="https://example.org")
     assert doc.emails == ("info@example.org",)

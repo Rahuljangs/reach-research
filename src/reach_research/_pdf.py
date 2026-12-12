@@ -13,7 +13,7 @@ def _pdf_child(data: bytes) -> dict:
     reader = PdfReader(io.BytesIO(data), strict=True)
     if reader.is_encrypted:
         raise ValueError("Encrypted PDF cannot be read")
-    pages, remaining = [], PDF_MAX_TEXT
+    pages, remaining, text_truncated = [], PDF_MAX_TEXT, False
     total = len(reader.pages)
     for index in range(min(total, PDF_MAX_PAGES)):
         if remaining <= 0:
@@ -22,13 +22,15 @@ def _pdf_child(data: bytes) -> dict:
         stream = page.get_contents()
         if stream and len(stream.get_data()) > 8_000_000:
             raise ValueError("PDF page content exceeds its size limit")
-        text = (page.extract_text() or "")[:min(20000, remaining)]
+        extracted = page.extract_text() or ""
+        text = extracted[:min(20000, remaining)]
+        text_truncated |= len(text) < len(extracted)
         pages.append({"page_number": index + 1, "text": text})
         remaining -= len(text)
     if not any(p["text"].strip() for p in pages):
         raise ValueError("PDF has no extractable text; scanned documents require OCR")
     title = str((reader.metadata or {}).get("/Title") or "")[:500]
-    return {"title": title, "text_pages": pages, "total_pages": total, "truncated": total > len(pages) or remaining <= 0}
+    return {"title": title, "text_pages": pages, "total_pages": total, "truncated": total > len(pages) or text_truncated}
 
 
 def main():
