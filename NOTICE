@@ -1,0 +1,4 @@
+Reach Research extracts public-source parsing and DNS validation from Reach Pilot.
+Copyright (c) 2026 Reach Pilot contributors. MIT licensed; see LICENSE.
+Application workers, account integrations and deployment configuration are excluded.
+Dependencies retain their own licenses.

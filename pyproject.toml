@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reach-research"
+version = "0.1.0"
+description = "Source-attributed HTML/PDF research and bounded public web fetching"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Rahul Jangir"}]
+dependencies = ["beautifulsoup4>=4.13,<5", "aiohttp>=3.12,<4"]
+keywords = ["research", "provenance", "html", "pdf", "evidence"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP"]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=6,<8"]
+test = ["pytest>=8,<10", "pypdf>=6,<8"]
+
+[project.urls]
+Homepage = "https://github.com/Rahuljangs/reach-research"
+Repository = "https://github.com/Rahuljangs/reach-research"
+Issues = "https://github.com/Rahuljangs/reach-research/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
